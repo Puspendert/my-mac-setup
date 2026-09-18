@@ -16,7 +16,7 @@
 set -euo pipefail
 
 # Homebrew packages to install.
-FORMULAE="maven git awscli dive gh"
+FORMULAE="maven git awscli dive gh telnet"
 CASKS="docker-desktop bruno visual-studio-code obsidian tsh"
 
 # Result trackers (space-delimited; guard empty case when appending).
