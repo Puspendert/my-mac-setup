@@ -21,7 +21,7 @@
 set -euo pipefail
 
 # Build dependencies pyenv needs to compile CPython (space-delimited).
-BUILD_DEPS="openssl readline sqlite3 xz zlib tcl-tk"
+BUILD_DEPS="openssl@3 readline sqlite3 xz zlib tcl-tk"
 
 REQUESTED_VERSIONS=()   # what the user asked for (validated as X.Y[.Z])
 INSTALLED_VERSIONS=()   # subset that pyenv actually has after this run
@@ -71,6 +71,9 @@ for dep in $BUILD_DEPS; do
     brew install "$dep" || warn "Failed to install ${dep}; Python builds may fail."
   fi
 done
+
+brew list openssl@3 >/dev/null 2>&1 || die "OpenSSL 3 is required to build Python. Install it with 'brew install openssl@3' and try again."
+OPENSSL_PREFIX="$(brew --prefix openssl@3)"
 
 # ---------------------------------------------------------------------------
 # 2. Install pyenv
@@ -149,7 +152,8 @@ for v in "${REQUESTED_VERSIONS[@]}"; do
     INSTALLED_VERSIONS+=("$resolved")
   else
     log "Installing Python ${resolved} (compiling from source; this can take a few minutes)..."
-    if "$PYENV_BIN" install --skip-existing "$resolved"; then
+    if PYTHON_CONFIGURE_OPTS="${PYTHON_CONFIGURE_OPTS:+${PYTHON_CONFIGURE_OPTS} }--with-openssl=${OPENSSL_PREFIX} --with-openssl-rpath=auto" \
+      "$PYENV_BIN" install --skip-existing "$resolved"; then
       INSTALLED_VERSIONS+=("$resolved")
     else
       warn "Failed to build Python ${resolved} — skipping."
